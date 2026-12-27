@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #0e0e10;
+  --color-cream: #f4f1e8;
+  --color-lime: #c6ff3d;
+  --color-pink: #ff5c8a;
+  --color-muted: #4a4840;
+  --font-sans: "Space Grotesk", sans-serif;
+}
+
+@layer base {
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+  }
+}
