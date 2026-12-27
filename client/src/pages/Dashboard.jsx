@@ -178,6 +178,10 @@ useEffect(() => {
   setTasks((prev) => prev.filter((t) => !t.completed));
  };
  
+
+ //waiting flag to remove board flicker while loading
+ const waitingForBoard = boardId && boardsLoading;
+
   return (
     <div className="flex bg-cream text-ink">
       <Sidebar user={user} onLogout={handleLogout} open={sidebarOpen} boards={boards} selectedBoardId={selectedBoardId}
@@ -213,7 +217,7 @@ useEffect(() => {
           board={boards.find((board)=> board._id===selectedBoardId)}
           columns={columns}
           tasks={tasks}
-          loading={boardLoading}
+          loading={boardLoading || waitingForBoard}
           error={boardError}
           onAddColumn={handleAddColumn}
           onRenameColumn={handleRenameColumn}

@@ -48,7 +48,7 @@ const Login = () => {
                 </div>
 
                 <div className="flex gap-4 items-start">
-                    <div className="w-44 bg-lime border-2 border-cream rounded-xl p-4 -rotate-[4deg] shadow-[6px_6px_0_#ff5c8a]">
+                    <div className="w-44 bg-lime border-2 border-cream rounded-xl p-4 rotate-[-4deg] shadow-[6px_6px_0_#ff5c8a]">
                         <b>To Do</b>
                         <p className="mt-2 text-sm">Design the landing page</p>
                     </div>

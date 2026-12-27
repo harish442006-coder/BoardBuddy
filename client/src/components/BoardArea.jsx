@@ -3,7 +3,15 @@ import AddColumn from "./AddColumn";
 import CompletedSection from "./CompletedSection";
 
 const BoardArea = ({ board, columns, tasks, loading, error ,onAddColumn,onRenameColumn,onDeleteColumn,onAddTask,onOpenTask,onToggleTask,onDeleteTask,onClearCompleted}) => {
-  // Cases: no board , loading, error, else board
+  // Cases:  loading,no board , error, else board
+  if (loading) {
+    return (
+      <main className="flex-1 min-w-0 overflow-auto p-4 md:p-8">
+        <p className="text-muted text-lg">Loading...</p>
+      </main>
+    );
+  }
+
   if (!board) {
     return (
       <main className="flex-1 min-w-0 overflow-auto p-4 md:p-8">
@@ -14,13 +22,7 @@ const BoardArea = ({ board, columns, tasks, loading, error ,onAddColumn,onRename
     );
   }
 
-  if (loading) {
-    return (
-      <main className="flex-1 min-w-0 overflow-auto p-4 md:p-8">
-        <p className="text-muted text-lg">Loading...</p>
-      </main>
-    );
-  }
+  
 
   if (error) {
     return (
