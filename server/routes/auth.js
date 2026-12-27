@@ -4,6 +4,7 @@ const bcrypt=require('bcryptjs');
 const express=require('express');
 const jwt=require("jsonwebtoken");
 const auth=require('../middleware/auth');
+const { handleError } = require("../utils/handleError");
 
 const router=express.Router();
 
@@ -30,7 +31,7 @@ router.post('/register',async (req,res)=>{
             user:{id:user._id,name:user.name,email:user.email}
         });
    } catch (err) {
-        res.status(500).json({ message: "Server error", error: err.message });
+        return handleError(res,err);
    }
 })
 
@@ -58,7 +59,7 @@ router.post("/login",async (req,res)=>{
             user:{id:user._id,name:user.name,email:user.email}
         });
     } catch (error) {
-        res.status(500).json({message:"Server Error",error:error.message});
+        return handleError(res,error)
     }
 })
 
@@ -68,7 +69,7 @@ router.get("/me", auth, async (req, res) => {
     if (!user) return res.status(404).json({ error: "User not found" });
     return res.status(200).json({ user: { id: user._id, name: user.name, email: user.email } });
    } catch (error) {
-    return res.status(500).json({ error: error.message });
+    return handleError(res,error);
   }
 });
 

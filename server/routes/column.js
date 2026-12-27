@@ -5,6 +5,7 @@ const Task=require('../models/Task');
 
 const auth=require('../middleware/auth');
 const {identifyBoardOwner}=require('../utils/boardAccess');
+const { handleError } = require('../utils/handleError');
 
 router.use(auth);
 
@@ -30,10 +31,7 @@ router.post('/',async (req,res)=>{
     if (error.code === 11000) {
     return res.status(409).json({ error: "Column with this title already exists" });
     }
-    res.status(500).json({
-        message:"Server Error",
-        error:error.message
-    })
+    return handleError(res,error);
    }
 })
 
@@ -48,10 +46,7 @@ router.get('/',async (req,res)=>{
             columns:columns
         })
     }catch(error){
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 
@@ -81,10 +76,7 @@ router.put('/:columnId',async (req,res)=>{
         if (error.code === 11000) {
         return res.status(409).json({ error: "Column with this title already exists" });
         }
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 router.delete('/:columnId',async (req,res)=>{
@@ -108,10 +100,7 @@ router.delete('/:columnId',async (req,res)=>{
             message:"Column deleted successfully"
         })
     } catch (error) {
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 

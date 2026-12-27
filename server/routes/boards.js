@@ -5,6 +5,7 @@ const Board=require('../models/Board');
 const Column=require('../models/Column');
 const Task=require('../models/Task');
 const mongoose=require('mongoose');
+const { handleError } = require("../utils/handleError");
 
 router.post('/',auth,async (req,res)=>{
     try{
@@ -24,10 +25,7 @@ router.post('/',auth,async (req,res)=>{
         if (error.code === 11000) {
         return res.status(409).json({ error: "Board with this title already exists" });
         }
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 
@@ -41,10 +39,7 @@ router.get('/',auth,async (req,res)=>{
             board:boards
         })
     }catch(error){
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 
@@ -74,10 +69,7 @@ router.put('/:id',auth,async (req,res)=>{
     if (error.code === 11000) {
     return res.status(409).json({ error: "Board with this title already exists" });
     }
-     res.status(500).json({
-        message:"Server Error",
-        error:error.message
-     })
+     return handleError(res,error);
    }
 })
 router.delete('/:id',auth,async (req,res)=>{
@@ -100,10 +92,7 @@ router.delete('/:id',auth,async (req,res)=>{
     }
     )
    }catch(error){
-     res.status(500).json({
-        message:"Server Error",
-        error:error.message
-     })
+     return handleError(res,error);
    }
 })
 

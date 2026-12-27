@@ -3,6 +3,7 @@ const auth=require('../middleware/auth');
 const Task=require('../models/Task');
 const Column=require('../models/Column');
 const {identifyBoardOwner}=require('../utils/boardAccess');
+const { handleError } = require('../utils/handleError');
 
 const router=express.Router({mergeParams:true});
 router.use(auth);
@@ -32,10 +33,7 @@ router.post('/',async (req,res)=>{
             task:task
         })
     } catch (error) {
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 
@@ -50,10 +48,7 @@ router.get('/',async (req,res)=>{
             tasks:tasks
         })
     } catch (error) {
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 
@@ -81,10 +76,7 @@ router.put('/:taskId',async (req,res)=>{
                 taskModified:task
             })
     } catch (error) {
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 
@@ -125,10 +117,7 @@ router.put('/:taskId/move',async (req,res)=>{
                 taskMoved:task
             })
     } catch (error) {
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 router.put('/:taskId/complete',async (req,res)=>{
@@ -159,10 +148,7 @@ router.put('/:taskId/complete',async (req,res)=>{
                 taskCompleted:task
             })
     } catch (error) {
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 
@@ -180,10 +166,7 @@ router.delete('/completed',async (req,res)=>{
                 deletedTaskCount:result.deletedCount
             })
     } catch (error) {
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 
@@ -209,10 +192,7 @@ router.delete('/:taskId',async (req,res)=>{
                 deletedTask:task
             })
     } catch (error) {
-        res.status(500).json({
-            message:"Server Error",
-            error:error.message
-        })
+        return handleError(res,error);
     }
 })
 
