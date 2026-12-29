@@ -18,6 +18,10 @@ app.get("/", (req, res) => {
   res.send("BoardBuddy API is running");
 });
 
+app.get("/api/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
 app.use("/api/auth", userRoute);
 app.use("/api/boards",boardRoute);
 app.use("/api/boards/:boardId/columns",columnRoute);
