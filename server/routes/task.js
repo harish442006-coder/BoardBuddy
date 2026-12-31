@@ -42,7 +42,7 @@ router.get('/',async (req,res)=>{
         const boardId=req.params.boardId;
         const board=await identifyBoardOwner(boardId,req.user.id,res);
         if(!board) return;
-        const tasks=await Task.find({board:boardId}).sort({order:1});
+        const tasks=await Task.find({board:boardId}).sort({order:1,createdAt: 1 });
         return res.status(200).json({
             success:true,
             tasks:tasks
@@ -82,7 +82,7 @@ router.put('/:taskId',async (req,res)=>{
 
 router.put('/:taskId/move',async (req,res)=>{
     try {
-         const {columnId}=req.body;
+         const {columnId,orderedIds}=req.body;
          if(!columnId) return res.status(400).json({
             error:"column id is required"
          })
@@ -107,15 +107,46 @@ router.put('/:taskId/move',async (req,res)=>{
             if(column.board.toString()!==boardId) return res.status(403).json({
                 error:"column not belong to the same board"
             })
-            const last = await Task.findOne({ column: columnId}).sort({ order: -1 });
-            const order = last ? last.order + 1 : 0;
-            task.column=columnId;
-            task.order=order;
-            await task.save();
-            return res.status(200).json({
-                success:true,
-                taskMoved:task
-            })
+            if(orderedIds===undefined) {
+                const last = await Task.findOne({ column: columnId}).sort({ order: -1 });
+                const order = last ? last.order + 1 : 0;
+                task.column=columnId;
+                task.order=order;
+                await task.save();
+                return res.status(200).json({
+                    success:true,
+                    taskMoved:task
+                })
+            }
+            if (!Array.isArray(orderedIds) || orderedIds.length === 0 || orderedIds.length > 500) {
+            return res.status(400).json({ error: "orderedIds must be a non-empty list" });
+            }
+
+            const ids = orderedIds.map(String);
+
+            if (!ids.includes(taskId)) {
+            return res.status(400).json({ error: "orderedIds must include the moved task" });
+            }
+            if (new Set(ids).size !== ids.length) {
+            return res.status(400).json({ error: "orderedIds has duplicates" });
+            }
+
+            const count = await Task.countDocuments({ _id: { $in: ids }, board: boardId });
+            if (count !== ids.length) {
+            return res.status(403).json({ error: "Some tasks do not belong to this board" });
+            }
+
+            await Task.bulkWrite(
+            ids.map((id, index) => ({
+                updateOne: {
+                filter: { _id: id, board: boardId },
+                update: { $set: { column: columnId, order: index } },
+                },
+            }))
+            );
+
+            return res.status(200).json({ success: true });
+            
     } catch (error) {
         return handleError(res,error);
     }

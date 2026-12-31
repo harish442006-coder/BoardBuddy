@@ -58,7 +58,7 @@ const BoardArea = ({ board, columns, tasks, loading, error ,onAddColumn,onRename
             return (
               <Column key={column._id} 
               column={column} 
-              tasks={columnTasks} 
+              tasks={columnTasks.sort((a, b) => a.order - b.order)} 
               onRenameColumn={onRenameColumn} 
               onDeleteColumn={onDeleteColumn} 
               onAddTask={onAddTask} 
