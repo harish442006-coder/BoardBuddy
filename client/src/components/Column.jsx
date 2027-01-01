@@ -4,7 +4,7 @@ import AddTask from "./AddTask";
 import { SortableContext,verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useDroppable } from "@dnd-kit/core";
 
-const Column = ({ column, tasks, onRenameColumn, onDeleteColumn,onAddTask,onOpenTask ,onToggleTask}) => {
+const Column = ({ column, tasks, isActiveDropColumn, onRenameColumn, onDeleteColumn,onAddTask,onOpenTask ,onToggleTask}) => {
   const [editing, setEditing] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [editError, setEditError] = useState(null);
@@ -83,7 +83,11 @@ const Column = ({ column, tasks, onRenameColumn, onDeleteColumn,onAddTask,onOpen
 
       <div
         ref={setNodeRef}
-        className={`min-h-12 rounded-lg transition-colors ${isOver ? "bg-lime/20" : ""}`}
+        className={`min-h-12 rounded-xl transition-all duration-200 ${
+          isOver || isActiveDropColumn
+            ? "bg-lime/25 ring-2 ring-inset ring-lime shadow-[0_0_0_4px_rgba(198,255,61,0.12)]"
+            : ""
+        }`}
       >
         <SortableContext
           items={tasks.map((t) => t._id)}

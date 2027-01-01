@@ -3,7 +3,6 @@ import {
   DndContext,
   DragOverlay,
   PointerSensor,
-  TouchSensor,
   KeyboardSensor,
   useSensor,
   useSensors,
@@ -31,10 +30,10 @@ const BoardArea = ({
   onDropTask,
 }) => {
   const [activeTaskId, setActiveTaskId] = useState(null);
+  const [overColumnId, setOverColumnId] = useState(null);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
+    useSensor(PointerSensor, { activationConstraint: { distance: 3 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
@@ -75,16 +74,33 @@ const BoardArea = ({
   const completedTasks = tasks.filter((t) => t.completed);
   const activeTask = tasks.find((t) => t._id === activeTaskId);
 
-  const handleDragStart = ({ active }) => setActiveTaskId(active.id);
+  const handleDragStart = ({ active }) => {
+    setActiveTaskId(active.id);
+    setOverColumnId(null);
+  };
+
+  const handleDragOver = ({ over }) => {
+    if (!over) return;
+
+    let targetColumnId;
+    if (columns.some((c) => c._id === over.id)) {
+      targetColumnId = over.id;
+    } else {
+      const overTask = tasks.find((t) => t._id === over.id);
+      if (!overTask) return;
+      targetColumnId = overTask.column;
+    }
+    setOverColumnId(targetColumnId);
+  };
 
   const handleDragEnd = ({ active, over }) => {
     setActiveTaskId(null);
+    setOverColumnId(null);
     if (!over) return;
 
     const movedTask = tasks.find((t) => t._id === active.id);
     if (!movedTask) return;
 
-    
     let targetColumnId;
     let overTaskId = null;
     if (columns.some((c) => c._id === over.id)) {
@@ -98,27 +114,28 @@ const BoardArea = ({
 
     const sameColumn = movedTask.column === targetColumnId;
     const currentList = visibleTasksOf(targetColumnId).map((t) => t._id);
-
     let orderedIds;
+
     if (sameColumn && overTaskId) {
-      // same column drag
       const oldIndex = currentList.indexOf(movedTask._id);
       const newIndex = currentList.indexOf(overTaskId);
-      if (oldIndex === newIndex) return;
+      if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
       orderedIds = arrayMove(currentList, oldIndex, newIndex);
+    } else if (sameColumn) {
+      return;
     } else {
-      // different column drag and drop
-      const without = currentList.filter((id) => id !== movedTask._id);
-      const insertAt = overTaskId ? without.indexOf(overTaskId) : without.length;
+      const withoutMoved = currentList.filter((id) => id !== movedTask._id);
+      let insertAt = withoutMoved.length;
+      if (overTaskId) {
+        const overIndex = withoutMoved.indexOf(overTaskId);
+        if (overIndex !== -1) insertAt = overIndex;
+      }
       orderedIds = [
-        ...without.slice(0, insertAt),
+        ...withoutMoved.slice(0, insertAt),
         movedTask._id,
-        ...without.slice(insertAt),
+        ...withoutMoved.slice(insertAt),
       ];
     }
-
-    //if nothing change do not forward it to server
-    if (sameColumn && orderedIds.join() === currentList.join()) return;
 
     onDropTask(movedTask._id, targetColumnId, orderedIds);
   };
@@ -143,8 +160,12 @@ const BoardArea = ({
           sensors={sensors}
           collisionDetection={closestCorners}
           onDragStart={handleDragStart}
+          onDragOver={handleDragOver}
           onDragEnd={handleDragEnd}
-          onDragCancel={() => setActiveTaskId(null)}
+          onDragCancel={() => {
+            setActiveTaskId(null);
+            setOverColumnId(null);
+          }}
         >
           <div className="flex gap-5 items-start overflow-x-auto pb-4">
             {columns.map((column) => (
@@ -152,6 +173,7 @@ const BoardArea = ({
                 key={column._id}
                 column={column}
                 tasks={visibleTasksOf(column._id)}
+                isActiveDropColumn={overColumnId === column._id}
                 onRenameColumn={onRenameColumn}
                 onDeleteColumn={onDeleteColumn}
                 onAddTask={onAddTask}
@@ -161,10 +183,18 @@ const BoardArea = ({
             ))}
           </div>
 
-          <DragOverlay>
+          <DragOverlay
+            dropAnimation={{
+              duration: 180,
+              easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+            }}
+          >
             {activeTask ? (
-              <div className="border-2 border-ink rounded-lg p-3 bg-lime shadow-[4px_4px_0_#0e0e10] cursor-grabbing break-words">
-                {activeTask.title}
+              <div className="w-64 rotate-2 border-2 border-ink rounded-xl p-3 bg-lime shadow-[8px_8px_0_rgba(14,14,16,0.18)] cursor-grabbing wrap-break-word">
+                <div className="font-bold">{activeTask.title}</div>
+                {activeTask.description?.trim() && (
+                  <p className="mt-1 text-sm text-muted line-clamp-2">{activeTask.description}</p>
+                )}
               </div>
             ) : null}
           </DragOverlay>
