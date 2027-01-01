@@ -1,4 +1,9 @@
+import {useSortable} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+
 const TaskCard = ({ task, onOpen, onToggleTask }) => {
+  const {attributes,listeners,setNodeRef,transform,transition,isDragging}=useSortable({id:task._id});
+  const style={ transform: CSS.Transform.toString(transform), transition };
   const handleToggle = async (e) => {
     try {
       await onToggleTask(task._id, e.target.checked);
@@ -8,7 +13,11 @@ const TaskCard = ({ task, onOpen, onToggleTask }) => {
   };
 
   return (
-    <div className="flex items-start gap-3 border-2 border-ink rounded-lg p-3 bg-cream hover:bg-lime/40 transition">
+    <div className={`flex items-start gap-3 border-2 border-ink rounded-lg p-3 bg-cream hover:bg-lime/40 transition ${isDragging?"opacity-40":""}`}
+     ref={setNodeRef}
+     {...attributes} {...listeners}
+     style={style}
+    >
       <input
         type="checkbox"
         checked={task.completed}

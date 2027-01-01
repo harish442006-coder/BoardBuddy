@@ -177,6 +177,28 @@ useEffect(() => {
   await api.delete(`/boards/${selectedBoardId}/tasks/completed`);
   setTasks((prev) => prev.filter((t) => !t.completed));
  };
+
+ const handleDropTask = async (taskId, columnId, orderedIds) => {
+    const previous = tasks; // for rollback 
+
+    // first change on screen (optimistic)
+    setTasks((prev) =>
+      prev.map((t) => {
+        const index = orderedIds.indexOf(t._id);
+        return index === -1 ? t : { ...t, column: columnId, order: index };
+      })
+    );
+
+    try {
+      await api.put(`/boards/${selectedBoardId}/tasks/${taskId}/move`, {
+        columnId,
+        orderedIds,
+      });
+    } catch (err) {
+      setTasks(previous);
+      alert(err.response?.data?.error || "Could not move task");
+    }
+  };
  
 
  //waiting flag to remove board flicker while loading
@@ -227,6 +249,7 @@ useEffect(() => {
           onToggleTask={handleToggleComplete}
           onDeleteTask={handleDeleteTask}
           onClearCompleted={handleClearCompleted}
+          onDropTask={handleDropTask}
         />
         {selectedTask && (
           <TaskModal

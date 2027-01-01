@@ -1,11 +1,15 @@
 import { useState } from "react";
 import TaskCard from "./TaskCard";
 import AddTask from "./AddTask";
+import { SortableContext,verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { useDroppable } from "@dnd-kit/core";
 
 const Column = ({ column, tasks, onRenameColumn, onDeleteColumn,onAddTask,onOpenTask ,onToggleTask}) => {
   const [editing, setEditing] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const [editError, setEditError] = useState(null);
+
+  const { setNodeRef, isOver } = useDroppable({ id: column._id });
 
   const startEdit = () => {
     setEditing(true);
@@ -77,15 +81,31 @@ const Column = ({ column, tasks, onRenameColumn, onDeleteColumn,onAddTask,onOpen
         </div>
       )}
 
-      {tasks.length === 0 ? (
-        <p className="text-sm text-muted">No tasks</p>
-      ) : (
-        <div className="flex flex-col gap-2.5">
-          {tasks.map((task) => (
-            <TaskCard key={task._id} task={task} onOpen={onOpenTask} onToggleTask={onToggleTask}/>
-          ))}
-        </div>
-      )}
+      <div
+        ref={setNodeRef}
+        className={`min-h-12 rounded-lg transition-colors ${isOver ? "bg-lime/20" : ""}`}
+      >
+        <SortableContext
+          items={tasks.map((t) => t._id)}
+          strategy={verticalListSortingStrategy}
+        >
+          {tasks.length === 0 ? (
+            <p className="text-sm text-muted p-2">No tasks</p>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {tasks.map((task) => (
+                <TaskCard
+                  key={task._id}
+                  task={task}
+                  onOpen={onOpenTask}
+                  onToggle={onToggleTask}
+                />
+              ))}
+            </div>
+          )}
+        </SortableContext>
+      </div>
+
       <AddTask onAdd={(title,description) => onAddTask(column._id, title,description)} />
 
     </section>
